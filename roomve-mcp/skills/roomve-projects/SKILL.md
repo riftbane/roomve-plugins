@@ -115,6 +115,8 @@ and start and end days). You act **as the person**: what you write appears with 
 | `task_create(project, title, description, status, assignee, due_date, epic, labels)` | A new task |
 | `task_update(project, task_id, …)` | Changes only the fields given. `status="done"` closes it |
 | `task_comment(project, task_id, body)` | A comment at the end of the conversation |
+| `github_search(project, query)` | Issues and pull requests (open, closed, merged) of the project's GitHub repos, by title words or number |
+| `task_github(project, task_id, link, unlink)` | Link issues/PRs to a task, or take them off: `owner/repo#123`, `repo#123`, `#123` (one repo) or the GitHub address; up to 10 per task |
 | `task_delete`, `epic_delete` | Remove one (ask first). An epic's tasks stay, outside any epic |
 | `epic_create`, `epic_update` | An epic: title, description, colour, `start_date`, `due_date` |
 
@@ -129,7 +131,9 @@ and start and end days). You act **as the person**: what you write appears with 
 - Look with `project_tasks` before creating, so as not to repeat a task that exists. Group work in an epic only if
   the person asks or one fits clearly.
 - Reading comments here does not mark them read for the person: they still see them as new on the website.
-- Attachments, labels and linked issues/PRs are shown but changed only on the website. Task ids are for you:
+- A task about a bug or a feature that has an issue or a pull request on GitHub: link it with `task_github` (find
+  the number with `github_search`); the task then shows its title and whether it is open, closed or merged.
+- Attachments and new labels are made only on the website. Task ids are for you:
   when telling the person about a task, give its title and its link.
 
 ### Moving, renaming, deleting, uploading
