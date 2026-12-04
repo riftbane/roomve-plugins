@@ -2,21 +2,22 @@
 
 Marketplace di plugin per Claude della suite Roomve. Oggi contiene un plugin: **roomve-mcp**.
 
-*Claude plugin marketplace of the Roomve suite. One plugin today, `roomve-mcp`: the connector to Roomve MCP
-(image generation with Gemini, a personal headless Blender driven by free Python) and the skills to use it.*
+*Claude plugin marketplace of the Roomve suite. One plugin today, `roomve-mcp`: the connector to Roomve MCP, part of
+Roomve Workspace (the projects with their files, tasks, wiki and releases; image generation with Gemini), and the
+skills to use it.*
 
 ## roomve-mcp
 
 | Parte | Che cosa fa |
 |---|---|
-| Connettore `roomve` | Il server MCP `https://mcp.roomve.it/mcp`: immagini con Gemini, un Blender 5.2 personale con Python libero, uno spazio file per account |
-| Skill `roomve-mcp` | Come funzionano sessione, coda, file e che cosa fare a ogni errore |
-| Skill `roomve-blender` | Scrivere Python per Blender 5.2 senza errori: le API cambiate rispetto alle versioni vecchie, limiti di tempo e memoria, ricette provate, materiali PBR e bake delle mappe (base color, roughness, metallic, normal, AO) |
-| Skill `roomve-images` | Parametri validi per ogni modello, riferimenti, sfondo trasparente, prompt |
+| Connettore `roomve` | Il server MCP di Roomve Workspace, `https://workspace.roomve.it/mcp`: i progetti, immagini con Gemini, uno spazio temporaneo per account (i file si cancellano dopo qualche giorno) |
+| Skill `roomve-mcp` | Come funzionano lo spazio temporaneo e i file, e che cosa fare a ogni errore |
+| Skill `roomve-images` | Parametri validi per ogni modello, riferimenti, sfondo trasparente, prompt, come tenere i risultati in un progetto |
 | Skill `roomve-projects` | Lavorare sui progetti di Roomve Workspace: cartella condivisa del progetto, copie tra progetto e spazio dell'account, attività con la loro issue GitHub sincronizzata (una sola via per aprirle, `Closes #N` nelle PR, issue vecchie agganciate con l'OK della persona), il codice dei repo solo con l'accesso dell'AI |
 
-Serve un account su `mcp.roomve.it`: il servizio è privato e gli account li dà chi lo gestisce. Nel plugin non
-c'è nessun segreto: l'accesso avviene con il login di Roomve, al primo uso.
+Serve un account di Roomve nel gruppo di Roomve MCP: il servizio è privato e gli account li dà chi lo gestisce. Nel
+plugin non c'è nessun segreto: l'accesso avviene con il login di Roomve, al primo uso. Dalla 2.0.0 (2026-12-03) il
+connettore è dentro Workspace e Blender non c'è più; chi aveva la 1.x deve autorizzare di nuovo il connettore.
 
 ## Installazione
 
@@ -27,7 +28,7 @@ c'è nessun segreto: l'accesso avviene con il login di Roomve, al primo uso.
 /plugin install roomve-mcp@roomve-plugins
 ```
 
-Poi `/mcp` → `roomve` → *Authenticate*: si apre il login di Roomve e la pagina "Autorizza".
+Poi `/mcp` → `roomve` → *Authenticate*: si apre il login di Roomve e la pagina "Allow access".
 
 **Aggiornamenti automatici**: `/plugin` → *Marketplaces* → `roomve-plugins` → *Enable auto-update* (per i
 marketplace aggiunti a mano è spento di default). A mano: `/plugin marketplace update roomve-plugins`.
@@ -43,7 +44,8 @@ aggiornamenti*.
 ### Solo il connettore, senza plugin
 
 Su claude.ai: *Impostazioni* → *Connettori* → *Aggiungi connettore personalizzato*, URL
-`https://mcp.roomve.it/mcp`. Funziona, ma senza le skill.
+`https://workspace.roomve.it/mcp` (la scheda «Roomve MCP» della pagina Connect di Workspace lo mostra, con i token
+personali). Funziona, ma senza le skill.
 
 ## Come arrivano gli aggiornamenti
 
@@ -66,11 +68,9 @@ roomve-mcp/
   .claude-plugin/plugin.json           nome, versione, descrizione
   .mcp.json                            il connettore (solo l'indirizzo)
   skills/roomve-mcp/SKILL.md
-  skills/roomve-blender/SKILL.md       + references/recipes.md, references/api-changes.md
   skills/roomve-images/SKILL.md
   skills/roomve-projects/SKILL.md
 scripts/check.py                       controlli su manifest, skill e versione
-scripts/test_recipes.py                esegue in Blender ogni blocco di codice della skill Blender
 ```
 
 ## Prima di pubblicare una modifica
@@ -80,15 +80,4 @@ python3 scripts/check.py --base origin/main      # manifest, skill, versione alz
 claude plugin validate . && claude plugin validate roomve-mcp
 ```
 
-Se cambia il codice in `roomve-mcp/skills/roomve-blender/references/recipes.md`, va rieseguito nel Blender del
-servizio (stessa versione, 5.2): ogni blocco ```` ```python ```` deve passare. Il workflow `check` lo fa a ogni
-push scaricando Blender, ma salta i blocchi che usano le funzioni `roomve.*` (bake PBR, viste): quelle esistono
-solo nel servizio. In locale, con l'immagine del servizio, girano tutti:
-
-```sh
-docker run --rm --entrypoint /opt/blender/blender -v "$PWD":/repo:ro --tmpfs /work:exec -e HOME=/work \
-  roomve-mcp-runner:latest -b --factory-startup -noaudio \
-  --python /repo/scripts/test_recipes.py -- /work /repo/roomve-mcp/skills/roomve-blender/references/recipes.md
-```
-
-Le skill dicono solo cose provate: una riga nuova nelle tabelle delle API va prima verificata su Blender 5.2.
+Le skill dicono solo cose provate: un comportamento nuovo va prima verificato sul servizio.

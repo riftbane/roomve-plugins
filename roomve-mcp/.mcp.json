@@ -2,7 +2,7 @@
   "mcpServers": {
     "roomve": {
       "type": "http",
-      "url": "https://mcp.roomve.it/mcp"
+      "url": "https://workspace.roomve.it/mcp"
     }
   }
 }

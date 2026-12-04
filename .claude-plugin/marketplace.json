@@ -3,12 +3,12 @@
   "owner": {
     "name": "Roomve"
   },
-  "description": "Plugins of the Roomve suite. roomve-mcp: image generation, a personal headless Blender and the projects of Roomve Workspace (files, tasks, wiki, releases), through the Roomve MCP connector.",
+  "description": "Plugins of the Roomve suite. roomve-mcp: the projects of Roomve Workspace (files, tasks, wiki, releases) and image generation, through the Roomve MCP connector of Workspace.",
   "plugins": [
     {
       "name": "roomve-mcp",
       "source": "./roomve-mcp",
-      "description": "Roomve MCP connector (images with Gemini, free Python in a personal headless Blender, the projects of Roomve Workspace with their wiki and releases) and the skills to use it without errors."
+      "description": "Roomve MCP connector of Roomve Workspace (the projects with their files, tasks, wiki and releases; images with Gemini) and the skills to use it without errors."
     }
   ]
 }

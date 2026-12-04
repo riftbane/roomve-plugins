@@ -1,20 +1,16 @@
 {
   "name": "roomve-mcp",
-  "version": "1.13.0",
-  "description": "Roomve MCP (mcp.roomve.it): generate and edit images with Google Gemini, work in a personal headless Blender 5.2 with free Python (model, texture, rig, animate, render, import and export), and work on the projects of Roomve Workspace: shared folders, tasks synced with GitHub issues, roadmap and wiki, the wiki published on the person's domain and the distribution of its GitHub releases. Bundles the connector and four skills that explain the session, the queue, the files, the Blender 5.2 API, the image parameters and the projects, so calls work at the first try.",
+  "version": "2.0.0",
+  "description": "Roomve MCP, part of Roomve Workspace (workspace.roomve.it/mcp): work on the projects of Roomve Workspace - shared folders, tasks synced with GitHub issues, roadmap and wiki, the wiki published on the person's domain and the distribution of its GitHub releases - and generate and edit images with Google Gemini, kept for a few days in a temporary space and copied into a project to last. Bundles the connector and three skills that explain the space, the files, the image parameters and the projects, so calls work at the first try.",
   "author": {
     "name": "Roomve"
   },
-  "homepage": "https://mcp.roomve.it",
+  "homepage": "https://workspace.roomve.it/connect",
   "repository": "https://github.com/riftbane/roomve-plugins",
   "keywords": [
-    "blender",
-    "3d",
-    "pbr",
     "textures",
     "image-generation",
     "gemini",
-    "render",
     "game-assets",
     "mcp",
     "projects",

@@ -1,6 +1,6 @@
 ---
 name: roomve-images
-description: Get the image the person wants from Roomve MCP's generate_image and edit_image at the first try. The generator is general purpose - illustrations, photos, icons, logos, posters, UI mockups, characters, sprites, concept art, textures - not only material for 3D work. Covers which model supports which sizes and aspect ratios (the usual cause of rejected calls), how reference images, edits and transparent backgrounds work, how files are named, how to write prompts that give a consistent set, what to do when a generation is blocked or fails, and how to use an image in Blender or a Blender render as a reference. Use it BEFORE calling generate_image or edit_image and whenever one of them returns an error.
+description: Get the image the person wants from Roomve MCP's generate_image and edit_image at the first try. The generator is general purpose - illustrations, photos, icons, logos, posters, UI mockups, characters, sprites, concept art, textures - not only material for 3D work. Covers which model supports which sizes and aspect ratios (the usual cause of rejected calls), how reference images, edits and transparent backgrounds work, how files are named, how to write prompts that give a consistent set, what to do when a generation is blocked or fails, and how to keep the results in a project and use project files as references. Use it BEFORE calling generate_image or edit_image and whenever one of them returns an error.
 ---
 
 # Images in Roomve MCP
@@ -54,8 +54,8 @@ the same style sentence word for word and pass a finished image of the set in `r
 
 ## Reference images and edits
 
-- `reference_images` are **paths of the space**: generated images, files the person uploaded, or Blender
-  renders. Up to 14. Say in the prompt what each one is for ("the character of the first image, in the pose of
+- `reference_images` are **paths of the space**: generated images, files uploaded with `create_upload_url`, or
+  images of a project copied in with `project_pull`. Up to 14. Say in the prompt what each one is for ("the character of the first image, in the pose of
   the second").
 - Readable formats: PNG, JPEG, WEBP (GIF, BMP and TIFF are converted). Not EXR or HDR. Up to 25 megapixels and
   40 MB each.
@@ -82,31 +82,27 @@ server removes the magenta. So:
 | The answer says | Do this |
 |---|---|
 | `image_size … not supported by …` or `aspect_ratio … not supported by …` | Pick a combination from the table above. |
-| `reference image not found or not readable: …` | `list_files` for the real path and extension. |
-| `… is not an image Gemini can read` | Convert the file to PNG or JPEG (in Blender: load it and save it as PNG), then pass that. |
+| `reference image not found or not readable: …` | `list_files` for the real path and extension; files of the space expire after some days, so copy it again with `project_pull` if needed. |
+| `… is not an image Gemini can read` | Convert the file to PNG or JPEG (with a shell, or ask the person), then pass that. |
 | `the reference images are too heavy: use fewer` | Pass fewer references. |
 | `prompt blocked by Gemini (…)` or `image blocked by Gemini (…)` | Rephrase: the same prompt gives the same refusal. Say plainly to the person that the model refused, and why if a reason is given. |
 | `no image was generated` | Call again once with a more concrete prompt. |
 | `Gemini is not available or the rate limit was reached` | Wait a minute, call again once. |
 | `the call to Gemini timed out` | Call again; it may have been billed. |
-| `The storage space of the account is full` | Free space (see **roomve-mcp**). |
+| `The temporary space of the account is full` | Push the keepers into a project, then free space (see **roomve-mcp**). |
 
 Do not repeat a failing call unchanged more than once, and do not generate many variants to hide a prompt that
 is not working: fix the prompt.
 
-## Images and Blender, both ways
+## Keeping the results, and working from a project
 
-- **Image → Blender.** A generated image is a file of the same space Blender works in:
-  `bpy.data.images.load("images/oak.jpg")` (use the real path from the answer). For a texture ask for
-  `seamless tileable texture, top-down, even flat lighting, no shadows, no perspective`. For a decal or a label
-  use `transparent_background`. See recipe 6 of **roomve-blender** for the material.
-- **Picture → PBR material.** A generated texture is only colour. `roomve.maps_from_image("images/oak.jpg")`,
-  run in `blender_python`, writes the height, normal, roughness and AO maps next to it (recipe 19 of
-  **roomve-blender** wires them into a material). Do not ask the image model for a normal or a roughness map: it
-  draws something that looks like one and is not usable as data.
-- **Concept → model.** Generate a reference sheet first (`front view and side view of the same object, side by
-  side, orthographic, plain white background, no perspective`), look at it, then model. It settles proportions
-  before any geometry exists.
-- **Blender → image.** `blender_view` does not save files. To use a render as a reference, save it from code
-  (`roomve.view(views=("persp",), size=1024, out_dir="renders", prefix="chair")` or a real render), then pass
-  `renders/chair_persp.png` in `reference_images`: "render this object as a product photo on a marble table".
+- **The space is temporary**: generated images are deleted some days after they were made. When the person likes a
+  result, copy it into their project with `project_push(project, paths=["images/hero.png"], to="Art/Key art")`
+  (ask which folder if it is not obvious) and say where it is now.
+- **From a project.** To use an image of a project as a reference or to edit it, copy it into the space with
+  `project_pull`, then pass its path in the space (`projects/<name>/…` by default).
+- **Textures for a 3D artist.** For a texture ask for `seamless tileable texture, top-down, even flat lighting, no
+  shadows, no perspective`; for a decal or a label use `transparent_background`. Do not ask the image model for a
+  normal or a roughness map: it draws something that looks like one and is not usable as data.
+- **Concept → model.** A reference sheet (`front view and side view of the same object, side by side,
+  orthographic, plain white background, no perspective`) settles proportions before anyone models it.

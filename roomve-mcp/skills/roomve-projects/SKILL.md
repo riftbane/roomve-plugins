@@ -1,6 +1,6 @@
 ---
 name: roomve-projects
-description: Work on a project of Roomve Workspace (workspace.roomve.it) through the Roomve MCP connector - its shared folder (read, write, move, rename, delete, upload; copies to the account's space for Blender and images), tasks (each synced with at most one GitHub issue), comments, roadmap epics, its wiki (also published on the person's domain) and the distribution of its GitHub releases. Use it BEFORE the first call of list_projects, project_*, task_*, github_*, epic_*, wiki_* or dist_* tools, before opening an issue or a pull request in a repo of a project, whenever the person says "the project", "our game", "the shared folder", "the tasks", "the roadmap", "the wiki", "the lore", "the site", "the domain", "the releases", names a project or its repos, and whenever one of those tools answers with an error. It explains paths and copies, tasks and their issues, wiki pages and images, publishing, domains and DNS, release channels and mappers, what is never reachable (the code), and how to behave where others work.
+description: Work on a project of Roomve Workspace (workspace.roomve.it) through the Roomve MCP connector - its shared folder (read, write, move, rename, delete, upload; copies to and from the account's temporary space), tasks (each synced with at most one GitHub issue), comments, roadmap epics, its wiki (also published on the person's domain) and the distribution of its GitHub releases. Use it BEFORE the first call of list_projects, project_*, task_*, github_*, epic_*, wiki_* or dist_* tools, before opening an issue or a pull request in a repo of a project, whenever the person says "the project", "our game", "the shared folder", "the tasks", "the roadmap", "the wiki", "the lore", "the site", "the domain", "the releases", names a project or its repos, and whenever one of those tools answers with an error. It explains paths and copies, tasks and their issues, wiki pages and images, publishing, domains and DNS, release channels and mappers, what is never reachable (the code), and how to behave where others work.
 ---
 
 # Projects of Roomve Workspace
@@ -14,7 +14,8 @@ things:
 | The **GitHub repos** that belong to the project (for example a server and a client) | GitHub | Their code **not through Roomve** (names and URLs only); their **issues** are kept in sync with the tasks |
 
 Read **roomve-mcp** first for the account's space, which is a different place: private to the account, where
-Blender and the image tools work. A project folder is shared with other people.
+the image tools work, and temporary (its files are deleted after some days). A project folder is shared with other
+people, and what is there stays.
 
 ## Start with list_projects
 
@@ -59,22 +60,22 @@ folder as it likes. **Follow the structure that is there** instead of inventing 
 
 ## From the project to the space: project_pull
 
-Blender and the image tools read only the account's space. `project_pull(project, path)` copies a file, or a
-folder with everything inside, from the project into the space. The project is not changed.
+The image tools read only the account's space. `project_pull(project, path)` copies a file, or a folder with
+everything inside, from the project into the space. The project is not changed; the copy expires with the space.
 
 - Without `to`, the copy keeps the project's folders under `projects/<project-name>/`:
   `Assets/textures/wood/oak.png` of project "MMORPG" becomes `projects/mmorpg/Assets/textures/wood/oak.png`.
-  The answer prints the real paths: use those in `bpy.data.images.load(...)`, `reference_images`, `edit_image`.
+  The answer prints the real paths: use those in `reference_images` and `edit_image`.
 - With `to="ref"`, a file lands in `ref/<name>` and a folder in `ref/<folder name>/…`.
 - Up to 200 files per call: for more, copy a subfolder at a time.
 - Names that start with a dot are not copied (the answer says how many were left out).
-- The copy counts in the **account's** storage. `The storage space of the account is full` means the space, not
+- The copy counts in the **account's** storage. `The temporary space of the account is full` means the space, not
   the project: free it with `delete_files` (ask first).
 
 ## From the space to the project: project_push
 
 `project_push(project, paths, to)` copies files or folders of the space into the project's folder, where the
-other people find them. The files stay in the space too.
+other people find them and where they stay. This is how a result outlives the temporary space.
 
 - `to` is the destination **folder** in the project (`Assets/models`); missing folders are created. A file keeps
   its name; a folder keeps its name and everything inside it.
@@ -90,7 +91,7 @@ A typical asset job:
 1. `list_projects`, then `project_files` on the folders involved, to learn the structure and the naming.
 2. `project_read` the documents that say what is wanted (a design document, a style guide).
 3. `project_pull` what the work needs as input (references, an existing model).
-4. Generate or model in the space (see **roomve-images**, **roomve-blender**), look at the result.
+4. Generate in the space (see **roomve-images**), look at the result.
 5. `project_push` the finished files to the right folder, and tell the person the paths and the project link.
 
 ## A folder other people use
@@ -196,7 +197,7 @@ Assignee, due day, epic, labels, comments and attachments stay in Workspace only
 | `project_upload_url(project, path, replace)` | A curl command to upload ONE file from the person's computer straight into the project (once, for an hour, within 2 minutes) |
 
 `on_conflict`: `fail` (default; the answer shows a free name), `rename`, `replace` (the old file goes to the trash).
-For a file made in the account's space (Blender, images) use `project_push`, not the upload link.
+For a file made in the account's space (generated images) use `project_push`, not the upload link.
 
 ## The wiki
 
@@ -279,7 +280,7 @@ never); mappers say which file is for which platform; access is public or limite
 | `That path is a folder` | `project_files` to list it, `project_pull` to copy it. |
 | `That path is a file, not a folder.` | Use the folder above it. |
 | `The shared folder of the project is full` | The project's 10 GB are used. Tell the person: files are deleted on the website. Do not retry. |
-| `The storage space of the account is full` | The account's space, not the project: `delete_files` (ask first), then again. |
+| `The temporary space of the account is full` | The account's space, not the project: `delete_files` (ask first), then again. |
 | `More than 200 files …` | Copy a subfolder at a time. |
 | `A folder with that name is already there` | Choose another file name. |
 | `Invalid path or name (…)` | No `..`, no empty names; paths start from the project root. |
